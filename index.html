@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CNA Skills Supply Trainer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --border: #dde1e7;
+      --border-strong: #b0b8c4;
+      --text: #1a2332;
+      --text-muted: #5f6b7a;
+      --blue-bg: #e8f1fb;
+      --blue-border: #3a82d4;
+      --blue-text: #174fa0;
+      --green-bg: #e6f4ea;
+      --green-border: #4caf6e;
+      --green-text: #1b5e35;
+      --red-bg: #fdecea;
+      --red-border: #e05252;
+      --red-text: #8b1a1a;
+      --amber-bg: #fff3e0;
+      --amber-border: #d4890a;
+      --amber-text: #7a4900;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 4px 16px rgba(0,0,0,0.06);
+      --focus-ring: 0 0 0 3px rgba(58, 130, 212, 0.3);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1520;
+        --surface: #1a2233;
+        --border: #2c3a50;
+        --border-strong: #3d4f6a;
+        --text: #e8edf5;
+        --text-muted: #8a97aa;
+        --blue-bg: #0d2040;
+        --blue-border: #3a82d4;
+        --blue-text: #7fb8f5;
+        --green-bg: #0a1f10;
+        --green-border: #4caf6e;
+        --green-text: #7dd99a;
+        --red-bg: #200a0a;
+        --red-border: #e05252;
+        --red-text: #f5a0a0;
+        --amber-bg: #1f1200;
+        --amber-border: #d4890a;
+        --amber-text: #f5c060;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 64px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    header p {
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    /* Skill selector bar */
+    .skill-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .skill-bar-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .skill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .skill-pill {
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .skill-pill:hover, .skill-pill:focus-visible {
+      border-color: var(--border-strong);
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+    .skill-pill.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+      transform: scale(1.02);
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+      transition: opacity 0.3s;
+    }
+    .status-bar.hidden { display: none; }
+    .status-count {
+      font-size: 14px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .status-count strong { color: var(--text); font-weight: 700; }
+    .progress-wrap {
+      flex: 1;
+      min-width: 120px;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--blue-border);
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .leg {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .leg-dot {
+      width: 12px; height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Grid */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+      user-select: none;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      outline: none;
+    }
+    .item-card:hover { 
+      border-color: var(--blue-border); 
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    .item-card:focus-visible {
+      box-shadow: var(--focus-ring);
+      border-color: var(--blue-border);
+    }
+    .item-card:active { transform: scale(0.96); }
+
+    .item-emoji { font-size: 22px; flex-shrink: 0; }
+    .item-label { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text); }
+
+    .item-card.selected { 
+      background: var(--blue-bg); 
+      border-color: var(--blue-border); 
+    }
+    .item-card.selected .item-label { color: var(--blue-text); }
+
+    .item-card.correct { background: var(--green-bg); border-color: var(--green-border); }
+    .item-card.correct .item-label { color: var(--green-text); }
+
+    .item-card.wrong { background: var(--red-bg); border-color: var(--red-border); }
+    .item-card.wrong .item-label { color: var(--red-text); }
+
+    .item-card.missed { background: var(--amber-bg); border: 2px dashed var(--amber-border); }
+    .item-card.missed .item-label { color: var(--amber-text); }
+
+    .item-card.locked { cursor: default; }
+    .item-card.locked:hover { transform: none; box-shadow: none; }
+    .item-card.locked:active { transform: none; }
+    
+    /* Highlight animation for Hint */
+    @keyframes hint-pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 137, 10, 0.7); border-color: var(--amber-border); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(212, 137, 10, 0); border-color: var(--amber-border); background: var(--amber-bg); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 137, 10, 0); }
+    }
+    .hint-flash { animation: hint-pulse 0.6s ease-out; }
+
+    /* Bottom controls */
+    .bottom-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      flex: 1;
+      min-width: 250px;
+    }
+    .stat-card {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .stats-row:not(.hidden) .stat-card {
+      animation: popIn 0.4s both;
+    }
+    .stats-row:not(.hidden) .stat-card:nth-child(2) { animation-delay: 0.1s; }
+    .stats-row:not(.hidden) .stat-card:nth-child(3) { animation-delay: 0.2s; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .stat-n { font-size: 26px; font-weight: 800; line-height: 1; }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-card.s-correct .stat-n { color: var(--green-text); }
+    .stat-card.s-wrong .stat-n { color: var(--red-text); }
+    .stat-card.s-missed .stat-n { color: var(--amber-text); }
+    .stats-row.hidden { display: none; }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-end;
+      flex: 1;
+      min-width: 300px;
+    }
+    .btn-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      justify-content: flex-end;
+    }
+    .btn {
+      padding: 12px 24px;
+      font-size: 14.5px;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      outline: none;
+    }
+    .btn:hover, .btn:focus-visible { 
+      background: var(--bg); 
+      border-color: var(--text);
+      box-shadow: var(--focus-ring);
+    }
+    .btn:active { transform: scale(0.96); }
+    
+    .btn-hint {
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+      background: var(--amber-bg);
+    }
+    .btn-hint:hover { background: #ffe0b2; }
+    
+    .btn-primary {
+      background: var(--text);
+      color: var(--surface);
+      border-color: transparent;
+    }
+    .btn-primary:hover, .btn-primary:focus-visible { 
+      opacity: 0.9; 
+      background: var(--text); 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .feedback-msg {
+      width: 100%;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      display: none;
+      animation: popIn 0.3s ease;
+    }
+    .feedback-msg.show { display: block; }
+    .feedback-msg.ok { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); box-shadow: 0 4px 12px rgba(76, 175, 110, 0.15); }
+    .feedback-msg.err { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-muted);
+      font-size: 16px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 24px;
+      transition: opacity 0.3s;
+    }
+    .empty-state.hidden { display: none; }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 24px; }
+      .items-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      .bottom-row { flex-direction: column; gap: 16px; }
+      .btn-group { align-items: stretch; width: 100%; }
+      .btn-actions { flex-wrap: wrap; justify-content: center; }
+      .btn { flex: 1; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="container">
+
+  <header>
+    <h1>CNA Skills Supply Trainer</h1>
+    <p>Pick a skill, select every supply needed, then check your answers.</p>
+  </header>
+
+  <div class="skill-bar">
+    <div class="skill-bar-label">Choose a skill to practice</div>
+    <div class="skill-pills" id="skill-pills" role="radiogroup" aria-label="Skills"></div>
+  </div>
+
+  <div class="status-bar hidden" id="status-bar">
+    <span class="status-count">Selected <strong id="sel-n">0</strong> of <strong id="req-n">0</strong> needed</span>
+    <div class="progress-wrap"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="legend">
+      <span class="leg"><span class="leg-dot" style="background:var(--green-bg);border:1px solid var(--green-border);"></span>Correct</span>
+      <span class="leg"><span class="leg-dot" style="background:var(--red-bg);border:1px solid var(--red-border);"></span>Wrong</span>
+      <span class="leg"><span class="leg-dot" style="background:var(--amber-bg);border:2px dashed var(--amber-border);"></span>Missed</span>
+    </div>
+  </div>
+
+  <div class="empty-state" id="empty-state">← Select a skill above to begin</div>
+
+  <div class="items-grid" id="items-grid"></div>
+
+  <div class="bottom-row">
+    <div class="stats-row hidden" id="stats-row">
+      <div class="stat-card s-correct"><div class="stat-n" id="s-correct">—</div><div class="stat-label">Correct</div></div>
+      <div class="stat-card s-wrong"><div class="stat-n" id="s-wrong">—</div><div class="stat-label">Wrong picks</div></div>
+      <div class="stat-card s-missed"><div class="stat-n" id="s-missed">—</div><div class="stat-label">Missed</div></div>
+    </div>
+    
+    <div class="btn-group">
+      <div class="btn-actions">
+        <button class="btn btn-hint" id="hint-btn" onclick="showHint()" style="display:none;">💡 Hint</button>
+        <button class="btn" onclick="resetGame()">Clear Selection</button>
+        <button class="btn btn-primary" onclick="checkAnswers()">Check answers</button>
+      </div>
+      <div class="feedback-msg" id="feedback-msg" role="alert"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const skillsData = {
+  "vital-signs":  { label: "Vital Signs",            items: ["Watch with second hand","Recording Card"] },
+  "perineal-care":{ label: "Perineal Care",           items: ["Barrier","Gloves","Bath Blanket","Basin (warm water)","Soap","6 Washcloths","Bed Pad","Wash Hands"] },
+  "wc-pivot":     { label: "Bed → W/C Pivot",         items: ["Barrier","Wheelchair","Gait Belt"] },
+  "knee-high":    { label: "Knee-High Stocking",      items: ["Barrier","Stocking"] },
+  "dressing":     { label: "Dressing (weak side)",    items: ["Barrier","Bath Blanket","Outfit (Button-up Top, Pants, socks)"] },
+  "positioning":  { label: "Positioning on Side",     items: ["Barrier","4 pillows total, if resident doesn't have one for head","2 Hand Towels"] },
+  "bedpan":       { label: "Assist w/ Bedpan",        items: ["Barrier","TP","Gloves (2 pair)","Bedpan","Bath Blanket","Bed Pad","3 Washcloths","Graduate","Wash Hands","Recording Card"] },
+  "denture":      { label: "Denture Care",            items: ["2 Barriers (1 is a hand towel)","Gloves","Dentures","Denture cup/holder","Toothpaste","Toothbrush"] },
+  "foot-care":    { label: "Foot Care (1 foot)",      items: ["Barrier","Gloves","Basin (warm water)","Soap","Lotion","3 Washcloths","Sock"] },
+  "urine-bag":    { label: "Emptying Urine Bag",      items: ["Barrier","Disposable Barrier (floor)","Gloves","Gown","Alcohol Pad","Graduate","Recording Card","Wash Hands"] },
+  "catheter":     { label: "Catheter Care",           items: ["Barrier","Bath Blanket","Gloves","Basin of water","Soap","3 Washcloths","Bed Pad","Wash Hands"] },
+  "feeding":      { label: "Feeding (75–90°)",        items: ["Clothing Protector","Food","Beverage","Spoon","3 washcloths or wipes or sanitizer","Napkin","Recording Card"] },
+  "bed-bath":     { label: "Modified Bed Bath",       items: ["Barrier","Bath Blanket","Basin (warm water)","Soap","5 Washcloths","2 Hand Towels","Gown"] },
+  "mouth-care":   { label: "Mouth Care",              items: ["Barrier","Gloves","Clothing Protector","Washcloth","Emesis Basin","Toothbrush","Toothpaste"] }
+};
+
+const emojiMap = {
+  "Watch with second hand":"⌚","Recording Card":"📋","Barrier":"🛡️",
+  "2 Barriers (1 is a hand towel)":"🛡️","Disposable Barrier (floor)":"🗞️",
+  "Gloves":"🧤","Gloves (2 pair)":"🧤","Bath Blanket":"🛌",
+  "Basin (warm water)":"🪣","Basin of water":"🪣","Soap":"🧼",
+  "Bed Pad":"🛏️","Wash Hands":"🚰","Wheelchair":"🦽","Gait Belt":"🥋",
+  "Stocking":"🧦","Sock":"🧦","Outfit (Button-up Top, Pants, socks)":"👕",
+  "Gown":"🥼","Clothing Protector":"🎽",
+  "4 pillows total, if resident doesn't have one for head":"🪑",
+  "2 Hand Towels":"🧣","TP":"🧻","Bedpan":"🚽",
+  "3 Washcloths":"🧽","5 Washcloths":"🧽","6 Washcloths":"🧽",
+  "Washcloth":"🧽","3 washcloths or wipes or sanitizer":"🧽",
+  "Graduate":"⚗️","Dentures":"🦷","Denture cup/holder":"🫙",
+  "Toothpaste":"🫧","Toothbrush":"🪥","Lotion":"🧴",
+  "Alcohol Pad":"🩹","Food":"🍲","Beverage":"🥤","Spoon":"🥄",
+  "Napkin":"🍽️","Emesis Basin":"🥣"
+};
+
+const allItems = [...new Set(Object.values(skillsData).flatMap(s => s.items))].sort();
+
+let selected = new Set();
+let currentSkill = null;
+let checked = false;
+
+/* Build skill pills */
+const pillsEl = document.getElementById('skill-pills');
+Object.entries(skillsData).forEach(([k, v]) => {
+  const b = document.createElement('button');
+  b.className = 'skill-pill';
+  b.textContent = v.label;
+  b.dataset.key = k;
+  b.setAttribute('role', 'radio');
+  b.setAttribute('aria-checked', 'false');
+  b.onclick = () => setSkill(k);
+  pillsEl.appendChild(b);
+});
+
+function setSkill(key) {
+  if (currentSkill === key) return;
+  currentSkill = key;
+  checked = false;
+  selected.clear();
+  
+  document.querySelectorAll('.skill-pill').forEach(b => {
+    const isActive = b.dataset.key === key;
+    b.classList.toggle('active', isActive);
+    b.setAttribute('aria-checked', isActive);
+  });
+  
+  document.getElementById('empty-state').classList.add('hidden');
+  document.getElementById('status-bar').classList.remove('hidden');
+  document.getElementById('stats-row').classList.add('hidden');
+  document.getElementById('hint-btn').style.display = 'block';
+  hide(document.getElementById('feedback-msg'));
+  
+  document.getElementById('req-n').textContent = skillsData[key].items.length;
+  renderGrid();
+  updateProgress();
+}
+
+function renderGrid() {
+  const g = document.getElementById('items-grid');
+  g.innerHTML = '';
+  allItems.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.dataset.item = item;
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-pressed', 'false');
+    
+    card.innerHTML = `<span class="item-emoji">${emojiMap[item] || '📦'}</span><span class="item-label">${item}</span>`;
+    
+    card.onclick = () => toggleItem(item, card);
+    // Keyboard accessibility for selecting items
+    card.onkeydown = (e) => {
+      if(e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleItem(item, card);
+      }
+    };
+    
+    g.appendChild(card);
+  });
+}
+
+function toggleItem(item, card) {
+  if (checked || card.classList.contains('locked')) return;
+  if (selected.has(item)) { 
+    selected.delete(item); 
+    card.classList.remove('selected'); 
+    card.setAttribute('aria-pressed', 'false');
+  } else { 
+    selected.add(item); 
+    card.classList.add('selected'); 
+    card.setAttribute('aria-pressed', 'true');
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  if (!currentSkill) return;
+  const req = skillsData[currentSkill].items.length;
+  document.getElementById('sel-n').textContent = selected.size;
+  const pct = req === 0 ? 0 : Math.min(100, Math.round(selected.size / req * 100));
+  document.getElementById('prog-fill').style.width = pct + '%';
+}
+
+function showHint() {
+  if (!currentSkill || checked) return;
+  const correct = skillsData[currentSkill].items;
+  const missing = correct.filter(item => !selected.has(item));
+  
+  if (missing.length > 0) {
+    const randomMissing = missing[Math.floor(Math.random() * missing.length)];
+    const card = document.querySelector(`.item-card[data-item="${randomMissing}"]`);
+    
+    card.classList.remove('hint-flash');
+    void card.offsetWidth; // trigger reflow
+    card.classList.add('hint-flash');
+    
+    // Scroll into view gently if needed
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function checkAnswers() {
+  if (!currentSkill) { alert('Please select a skill first.'); return; }
+  checked = true;
+  document.getElementById('hint-btn').style.display = 'none';
+  
+  const correct = skillsData[currentSkill].items;
+  let nCorrect = 0, nWrong = 0, nMissed = 0;
+
+  document.querySelectorAll('.item-card').forEach(card => {
+    const item = card.dataset.item;
+    const isSel = selected.has(item);
+    const isReq = correct.includes(item);
+    
+    card.classList.remove('selected','correct','wrong','missed','hint-flash');
+    card.classList.add('locked');
+    card.removeAttribute('tabindex'); // remove from tab order when locked
+    
+    if (isSel && isReq)       { card.classList.add('correct'); nCorrect++; }
+    else if (isSel && !isReq) { card.classList.add('wrong');   nWrong++; }
+    else if (!isSel && isReq) { card.classList.add('missed');  nMissed++; }
+  });
+
+  document.getElementById('s-correct').textContent = nCorrect;
+  document.getElementById('s-wrong').textContent   = nWrong;
+  document.getElementById('s-missed').textContent  = nMissed;
+  document.getElementById('stats-row').classList.remove('hidden');
+
+  const fill = document.getElementById('prog-fill');
+  const fb   = document.getElementById('feedback-msg');
+  fill.style.width = '100%';
+
+  if (nWrong === 0 && nMissed === 0) {
+    fill.style.background = 'var(--green-border)';
+    fb.innerHTML = '✨ <strong>Perfect!</strong> You remembered every supply correctly.';
+    fb.className = 'feedback-msg ok show';
+    fireConfetti();
+  } else {
+    fill.style.background = 'var(--red-border)';
+    const parts = [];
+    if (nWrong  > 0) parts.push(`${nWrong} wrong pick${nWrong  > 1 ? 's' : ''}`);
+    if (nMissed > 0) parts.push(`${nMissed} missed item${nMissed > 1 ? 's' : ''}`);
+    fb.innerHTML = `<strong>Review needed:</strong> ${parts.join(' · ')}`;
+    fb.className = 'feedback-msg err show';
+  }
+}
+
+function resetGame() {
+  if (!currentSkill) return;
+  checked = false;
+  selected.clear();
+  document.getElementById('stats-row').classList.add('hidden');
+  document.getElementById('hint-btn').style.display = 'block';
+  hide(document.getElementById('feedback-msg'));
+  document.getElementById('prog-fill').style.background = 'var(--blue-border)';
+  renderGrid();
+  updateProgress();
+}
+
+function hide(el) { el.classList.remove('show'); }
+
+// --- Lightweight Confetti System ---
+function fireConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  const particles = [];
+  const colors = ['#3a82d4', '#4caf6e', '#f5c060', '#e05252', '#ffffff'];
+  
+  for(let i=0; i<100; i++) {
+    particles.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2 + 100,
+      r: Math.random() * 6 + 2,
+      dx: Math.random() * 20 - 10,
+      dy: Math.random() * -15 - 5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.floor(Math.random() * 10) - 10,
+      tiltAngleInc: (Math.random() * 0.07) + 0.05,
+      tiltAngle: 0
+    });
+  }
+
+  let animationFrame;
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let active = false;
+    particles.forEach(p => {
+      p.tiltAngle += p.tiltAngleInc;
+      p.y += (Math.cos(p.tiltAngle) + 1 + p.r / 2) / 2;
+      p.x += Math.sin(p.tiltAngle) * 2;
+      p.dy += 0.2; // gravity
+      p.x += p.dx;
+      p.y += p.dy;
+      
+      if(p.y <= canvas.height) active = true;
+      
+      ctx.beginPath();
+      ctx.lineWidth = p.r;
+      ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x + p.tilt + p.r, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+      ctx.stroke();
+    });
+    
+    if(active) animationFrame = requestAnimationFrame(render);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  render();
+}
+
+// Show empty state grid initially
+renderGrid();
+</script>
+</body>
+</html>
